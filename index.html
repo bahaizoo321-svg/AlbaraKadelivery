@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d32f2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="البركة دليفري">
+<title>Al BaraKa delivery</title>
+<link id="app-favicon" rel="icon" type="image/png" href="">
+<link id="app-apple-icon" rel="apple-touch-icon" href="">
+<link id="app-manifest" rel="manifest" href="">
+<script>
+(function() {
+  var c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  var ctx = c.getContext('2d');
+  var g = ctx.createLinearGradient(0, 0, 512, 512);
+  g.addColorStop(0, '#d32f2f');
+  g.addColorStop(1, '#1976d2');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 512, 512, 110);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.roundRect(24, 24, 464, 464, 92);
+  ctx.stroke();
+  ctx.font = '240px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🛵', 256, 235);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 54px Tahoma, Arial, sans-serif';
+  ctx.fillText('البركة دليفري', 256, 425);
+  var iconUrl = c.toDataURL('image/png');
+  document.getElementById('app-favicon').href = iconUrl;
+  document.getElementById('app-apple-icon').href = iconUrl;
+  var manifest = {
+    name: "Al BaraKa delivery - البركة دليفري",
+    short_name: "البركة دليفري",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#121212",
+    theme_color: "#d32f2f",
+    icons: [{ src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  document.getElementById('app-manifest').href = URL.createObjectURL(blob);
+})();
+</script>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background: #121212; color: #fff; margin: 0; padding: 15px; }
+.container { max-width: 750px; margin: 0 auto; }
+#portal-screen { max-width: 450px; margin: 40px auto; background: #1e1e1e; padding: 30px 20px; border-radius: 15px; text-align: center; border: 1px solid #333; }
+.portal-btn { width: 100%; padding: 18px; margin-bottom: 15px; border: none; border-radius: 10px; font-size: 19px; font-weight: bold; cursor: pointer; display: block; color: #fff; }
+.btn-rest-choice { background: #d32f2f; }
+.btn-driver-choice { background: #1976d2; }
+.pin-box { display: none; margin-top: 10px; margin-bottom: 15px; padding: 15px; border-radius: 10px; background: #181818; border: 1px solid #333; }
+.pin-input { width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 5px; border-radius: 8px; border: 2px solid #444; background: #121212; color: #fff; margin-bottom: 10px; }
+.top-nav { display: flex; justify-content: space-between; align-items: center; background: #252525; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #333; flex-wrap: wrap; gap: 6px; }
+.btn-back { background: #424242; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+#restaurant-view { display: none; background: #f0f2f5; color: #1c1e21; padding: 15px; border-radius: 12px; }
+.rest-header { background: #d32f2f; color: #fff; padding: 14px; border-radius: 8px; text-align: center; margin-bottom: 15px; }
+.card { background: #fff; padding: 18px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #444; }
+input, textarea { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; width: 100%; }
+.total-box { background: #fff3e0; padding: 12px; border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold; color: #e65100; margin-top: 10px; border: 1px dashed #ffb74d; }
+.btn-send { background: #d32f2f; color: #fff; border: none; padding: 14px; font-size: 17px; font-weight: bold; border-radius: 8px; width: 100%; margin-top: 12px; cursor: pointer; }
+#text-notification-area { display: none; background: #e8f5e9; border: 2px solid #2e7d32; color: #1b5e20; padding: 14px; border-radius: 8px; margin-bottom: 14px; font-weight: bold; text-align: center; font-size: 16px; }
+.order-item { border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fafafa; font-size: 14px; }
+#driver-view { display: none; }
+.drv-header { background: #1976d2; padding: 14px; border-radius: 8px; text-align: center; margin-bottom: 15px; }
+.drv-card { background: #1e1e1e; padding: 16px; border-radius: 10px; border: 1px solid #333; margin-bottom: 15px; }
+.btn-sound { background: #ff9800; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+.sound-active { background: #2e7d32 !important; color: #fff !important; }
+#incoming-order-modal { display: none; background: #263238; border: 3px solid #ff5252; border-radius: 12px; padding: 18px; margin-bottom: 15px; }
+.action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.btn-accept { background: #2e7d32; color: #fff; border: none; padding: 14px; font-size: 17px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+.btn-reject { background: #c62828; color: #fff; border: none; padding: 14px; font-size: 17px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+#active-customer-box { display: none; background: #1b5e20; border: 2px solid #4caf50; border-radius: 12px; padding: 18px; margin-bottom: 15px; }
+.btn-whatsapp { background: #25D366; color: #000; text-decoration: none; text-align: center; padding: 14px; border-radius: 8px; font-weight: bold; display: block; margin-top: 12px; }
+.history-item { background: #252525; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-right: 4px solid #555; }
+.history-accepted { border-right-color: #4caf50; }
+.history-rejected { border-right-color: #f44336; }
+.btn-reopen { background: #37474f; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; margin-top: 6px; cursor: pointer; }
+.btn-clear { background: #c62828; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+.btn-del-single { background: #e53935; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; margin-right: 6px; }
+.memo-box { display: flex; gap: 8px; margin-bottom: 10px; }
+.memo-item-rest { display: flex; justify-content: space-between; align-items: center; background: #fff8e1; border: 1px solid #ffe082; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; color: #333; font-size: 14px; }
+.memo-item-drv { display: flex; justify-content: space-between; align-items: center; background: #263238; border: 1px solid #37474f; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body onclick="prepareAudio()">
+<div class="container">
+<div id="portal-screen">
+<div style="width:76px;height:76px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#d32f2f,#1976d2);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 4px 12px rgba(0,0,0,0.4);">🛵</div>
+<h1 style="color:#64b5f6; margin-top:0;">البركة دليفري</h1>
+<p style="color:#bbb; margin-bottom:25px;">اختر القسم للمتابعة</p>
+<button type="button" class="portal-btn btn-rest-choice" onclick="showRestPin()">🍽️ دخول قسم المطعم (محمي)</button>
+<div id="rest-pin-box" class="pin-box">
+<form onsubmit="verifyRestPin(event)">
+<input type="password" id="restPinInput" class="pin-input" inputmode="numeric" placeholder="أدخل الرمز السري للمطعم" required>
+<button type="submit" class="portal-btn btn-rest-choice" style="padding:12px; font-size:16px; margin-bottom:0;">تأكيد دخول المطعم 🔒</button>
+</form>
+<div id="restPinError" style="color:#ff5252; display:none; margin-top:8px;">❌ رمز المطعم غير صحيح</div>
+</div>
+<button type="button" class="portal-btn btn-driver-choice" onclick="showDriverPin()">🛵 دخول قسم الدليفري (محمي)</button>
+<div id="driver-pin-box" class="pin-box">
+<form onsubmit="verifyDriverPin(event)">
+<input type="password" id="pinInput" class="pin-input" inputmode="numeric" placeholder="أدخل الرمز السري للدليفري" required>
+<button type="submit" class="portal-btn btn-driver-choice" style="padding:12px; font-size:16px; margin-bottom:0;">تأكيد دخول الدليفري 🔒</button>
+</form>
+<div id="pinError" style="color:#ff5252; display:none; margin-top:8px;">❌ الرمز السري غير صحيح</div>
+</div>
+</div>
+
+<div id="restaurant-view">
+<div class="top-nav" style="background:#fff; border-color:#ddd;">
+<span id="rest-conn" style="color:#2e7d32; font-weight:bold; font-size:13px;">● جاري الاتصال...</span>
+<div>
+<button type="button" class="btn-back" onclick="goHome()">🔄 تغيير القسم</button>
+<button type="button" class="btn-back" style="background:#b71c1c;" onclick="logoutRest()">قفل 🔒</button>
+</div>
+</div>
+<div class="rest-header"><h2 style="margin:0;">🍽️ قسم المطعم - إرسال الطلبات</h2></div>
+<div id="text-notification-area">
+<div id="text-notification-msg"></div>
+<button type="button" onclick="dismissNotification()" style="background:#2e7d32;color:#fff;border:none;padding:8px 18px;border-radius:5px;margin-top:10px;font-weight:bold;cursor:pointer;">تم الاطلاع (إخفاء التنبيه)</button>
+</div>
+<div class="card">
+<form id="orderForm">
+<div class="form-grid">
+<div class="form-group full"><label>اسم المطعم *</label><input type="text" id="restaurantName" required placeholder="اكتب اسم المطعم هنا"></div>
+<div class="form-group"><label>اسم الزبون *</label><input type="text" id="customerName" required></div>
+<div class="form-group"><label>رقم الهاتف (مع رمز الدولة) *</label><input type="tel" id="customerPhone" required placeholder="96170123456"></div>
+<div class="form-group full"><label>عنوان الزبون التفصيلي *</label><input type="text" id="customerAddress" required></div>
+<div class="form-group full"><label>أصناف الطلبية *</label><textarea id="orderItems" rows="2" required></textarea></div>
+<div class="form-group"><label>قيمة الفاتورة *</label><input type="number" id="billAmount" step="any" required oninput="calcTotal()"></div>
+<div class="form-group"><label>الحسم</label><input type="number" id="discountAmount" step="any" value="0" oninput="calcTotal()"></div>
+<div class="form-group full"><label>خدمة التوصيل *</label><input type="number" id="deliveryFee" step="any" required oninput="calcTotal()"></div>
+</div>
+<div class="total-box">المجموع النهائي: <span id="finalTotal">0</span></div>
+<button type="submit" id="submitBtn" class="btn-send">🚀 إرسال الطلبية للدليفري</button>
+</form>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0;color:#e65100;">📝 تدوين الطلبات والملاحظات (خاص بالمطعم)</h3>
+<div class="memo-box">
+<input type="text" id="restMemoInput" placeholder="دوّن طلبية سريعة أو ملاحظة هنا..." onkeypress="if(event.key==='Enter'){event.preventDefault();addRestMemo();}">
+<button type="button" onclick="addRestMemo()" style="background:#ef6c00;color:#fff;border:none;padding:0 16px;border-radius:6px;font-weight:bold;cursor:pointer;white-space:nowrap;">➕ حفظ</button>
+</div>
+<div id="restMemoList"></div>
+</div>
+
+<div class="card"><h3 style="margin-top:0;color:#d32f2f;">📋 سجل طلبيات المطعم</h3><div id="restOrdersList">جاري التحميل...</div></div>
+</div>
+<div id="driver-view">
+<div class="top-nav">
+<span id="drv-conn" style="color:#ff9800; font-size:13px;">● جاري الاتصال...</span>
+<div>
+<button type="button" id="soundBtn" class="btn-sound" onclick="enableAudio()">🔔 تفعيل الصوت والخلفية</button>
+<button type="button" class="btn-back" onclick="goHome()">🔄 تغيير القسم</button>
+<button type="button" class="btn-back" style="background:#b71c1c;" onclick="logoutDriver()">قفل 🔒</button>
+</div>
+</div>
+<div class="drv-header"><h2 style="margin:0;">🛵 قسم الدليفري - استقبال الطلبات</h2></div>
+<div id="incoming-order-modal">
+<div style="font-size:20px;font-weight:bold;color:#ffd740;text-align:center;margin-bottom:10px;">🚨 طلبية جديدة من المطعم! 🚨</div>
+<div id="incoming-details" style="line-height:1.7;"></div>
+<div class="action-buttons">
+<button type="button" class="btn-accept" onclick="decideOrder('accepted')">✅ قبول</button>
+<button type="button" class="btn-reject" onclick="decideOrder('rejected')">❌ رفض</button>
+</div>
+</div>
+<div id="active-customer-box">
+<h3 style="margin-top:0;color:#a5d6a7;">📦 تفاصيل الزبون للتوصيل</h3>
+<div id="active-customer-info" style="line-height:1.8;"></div>
+<a id="btn-whatsapp" href="#" target="_blank" class="btn-whatsapp">💬 إرسال الفاتورة للزبون واتساب</a>
+<button type="button" onclick="document.getElementById('active-customer-box').style.display='none'" style="width:100%;padding:8px;margin-top:10px;background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;">إغلاق</button>
+</div>
+
+<div class="drv-card">
+<h3 style="margin-top:0;color:#ffb74d;">📝 تدوين الطلبات والملاحظات (خاص بالدليفري)</h3>
+<div class="memo-box">
+<input type="text" id="drvMemoInput" style="background:#121212;color:#fff;border-color:#444;" placeholder="دوّن طلبية أو حساب توصيل سريع هنا..." onkeypress="if(event.key==='Enter'){event.preventDefault();addDrvMemo();}">
+<button type="button" onclick="addDrvMemo()" style="background:#1976d2;color:#fff;border:none;padding:0 16px;border-radius:6px;font-weight:bold;cursor:pointer;white-space:nowrap;">➕ حفظ</button>
+</div>
+<div id="drvMemoList"></div>
+</div>
+
+<div class="drv-card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+<h3 style="margin:0;color:#64b5f6;">📋 سجل طلبيات الدليفري</h3>
+<button type="button" class="btn-clear" onclick="clearAllHistory()">🗑️ مسح الكل</button>
+</div>
+<div id="drvOrdersList">جاري التحميل...</div>
+</div>
+</div>
+</div>
+<script>
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function loadScript(u, cb) { var s = document.createElement('script'); s.src = u; s.onload = cb; document.head.appendChild(s); }
+var p = 'https:/';
+var cdn = [p, 'www' + '.gstatic' + '.com', 'firebasejs', '10.8.0'].join('/');
+var dbU = [p, 'al-baraka-delivery-8f6d7-default-rtdb' + '.firebaseio' + '.com'].join('/');
+var authD = 'al-baraka-delivery-8f6d7' + '.firebaseapp' + '.com';
+const REST_PIN = "112233";
+const DRIVER_PIN = "20262027";
+const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
+const ONE_HOUR_MS = 60 * 60 * 1000;
+var db, ordersRef, currentPending = null, allOrders = {}, activeNotifId = null;
+var isRinging = false, vibInt = null, audioReady = false;
+
+function buildWav(silent) {
+  var rate = 8000, secs = silent ? 2 : 1, len = rate * secs;
+  var buf = new ArrayBuffer(44 + len), v = new DataView(buf);
+  function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+  w(0, 'RIFF'); v.setUint32(4, 36 + len, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, len, true);
+  for (var i = 0; i < len; i++) {
+    if (silent) { v.setUint8(44 + i, 128); }
+    else {
+      var t = i / rate;
+      var on = (t < 0.35 || (t > 0.45 && t < 0.8));
+      var f = t < 0.4 ? 950 : 1200;
+      v.setUint8(44 + i, on ? Math.round(128 + 115 * Math.sin(2 * Math.PI * f * t)) : 128);
+    }
+  }
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+var bgAudio = new Audio(buildWav(true)); bgAudio.loop = true;
+var ringAudio = new Audio(buildWav(false)); ringAudio.loop = true;
+
+function prepareAudio() {
+  if (audioReady) return;
+  ringAudio.play().then(() => { ringAudio.pause(); ringAudio.currentTime = 0; audioReady = true; }).catch(() => {});
+  bgAudio.play().catch(() => {});
+}
+
+function isRestUnlocked() { var exp = parseInt(localStorage.getItem('rest_expiry') || '0'); return Date.now() < exp; }
+function isDriverUnlocked() { var exp = parseInt(localStorage.getItem('driver_expiry') || '0'); return Date.now() < exp; }
+
+function goHome() {
+  document.getElementById('restaurant-view').style.display = 'none';
+  document.getElementById('driver-view').style.display = 'none';
+  document.getElementById('portal-screen').style.display = 'block';
+  localStorage.setItem('app_role', 'portal');
+}
+
+function showRestPin() {
+  if (isRestUnlocked()) { openRestaurant(); return; }
+  document.getElementById('driver-pin-box').style.display = 'none';
+  document.getElementById('rest-pin-box').style.display = 'block';
+}
+function verifyRestPin(e) {
+  if (e) e.preventDefault();
+  if (document.getElementById('restPinInput').value.trim() === REST_PIN) {
+    localStorage.setItem('rest_expiry', (Date.now() + FIVE_HOURS_MS).toString());
+    document.getElementById('restPinInput').value = '';
+    document.getElementById('restPinError').style.display = 'none';
+    openRestaurant();
+  } else { document.getElementById('restPinError').style.display = 'block'; }
+}
+function openRestaurant() {
+  localStorage.setItem('app_role', 'restaurant');
+  document.getElementById('portal-screen').style.display = 'none';
+  document.getElementById('driver-view').style.display = 'none';
+  document.getElementById('restaurant-view').style.display = 'block';
+  renderRestMemos();
+}
+function logoutRest() { localStorage.removeItem('rest_expiry'); localStorage.removeItem('app_role'); goHome(); }
+
+function showDriverPin() {
+  if (isDriverUnlocked()) { openDriver(); return; }
+  document.getElementById('rest-pin-box').style.display = 'none';
+  document.getElementById('driver-pin-box').style.display = 'block';
+}
+function verifyDriverPin(e) {
+  if (e) e.preventDefault();
+  if (document.getElementById('pinInput').value.trim() === DRIVER_PIN) {
+    localStorage.setItem('driver_expiry', (Date.now() + ONE_HOUR_MS).toString());
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinError').style.display = 'none';
+    openDriver();
+  } else { document.getElementById('pinError').style.display = 'block'; }
+}
+function openDriver() {
+  localStorage.setItem('app_role', 'driver');
+  document.getElementById('portal-screen').style.display = 'none';
+  document.getElementById('restaurant-view').style.display = 'none';
+  document.getElementById('driver-view').style.display = 'block';
+  renderDrvMemos();
+  enableAudio();
+  if (currentPending) startRing();
+}
+function logoutDriver() { localStorage.removeItem('driver_expiry'); localStorage.removeItem('app_role'); stopRing(); goHome(); }
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderRestMemos();
+  renderDrvMemos();
+  var role = localStorage.getItem('app_role');
+  if (role === 'restaurant' && isRestUnlocked()) openRestaurant();
+  else if (role === 'driver' && isDriverUnlocked()) openDriver();
+});
+
+function enableAudio() {
+  prepareAudio();
+  bgAudio.play().catch(() => {});
+  if ('Notification' in window && Notification.permission !== 'granted') { Notification.requestPermission(); }
+  if ('wakeLock' in navigator) { navigator.wakeLock.request('screen').catch(() => {}); }
+  var b = document.getElementById('soundBtn');
+  b.innerText = "🔊 الصوت والخلفية مفعّل";
+  b.classList.add('sound-active');
+  if (currentPending) startRing();
+}
+
+function startRing() {
+  if (isRinging) return;
+  isRinging = true;
+  ringAudio.currentTime = 0;
+  ringAudio.play().catch(() => {});
+  if (navigator.vibrate) {
+    navigator.vibrate([500, 300, 500]);
+    vibInt = setInterval(() => { navigator.vibrate([500, 300, 500]); }, 1200);
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification("🚨 طلبية جديدة من المطعم!", { body: "افتح التطبيق لقبول أو رفض الطلبية." });
+  }
+}
+
+function stopRing() {
+  isRinging = false;
+  ringAudio.pause();
+  ringAudio.currentTime = 0;
+  if (vibInt) { clearInterval(vibInt); vibInt = null; }
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+loadScript(cdn + '/firebase-app-compat.js', function() {
+  loadScript(cdn + '/firebase-database-compat.js', function() {
+    firebase.initializeApp({
+      apiKey: "AIzaSyCLS-4xfr0dxSj1WnqYIOTCar_TONHqjmk",
+      authDomain: authD,
+      databaseURL: dbU,
+      projectId: "al-baraka-delivery-8f6d7",
+      storageBucket: "al-baraka-delivery-8f6d7.firebasestorage.app",
+      messagingSenderId: "68117798593",
+      appId: "1:68117798593:web:0cc4b4fcba868247c37e40"
+    });
+    db = firebase.database();
+    ordersRef = db.ref('delivery_orders');
+
+    db.ref('.info/connected').on('value', (s) => {
+      var ok = s.val() === true;
+      document.getElementById('rest-conn').innerText = ok ? "● متصل بقاعدة البيانات" : "● جاري إعادة الاتصال...";
+      document.getElementById('drv-conn').innerText = ok ? "● متصل ومستعد" : "● جاري إعادة الاتصال...";
+      document.getElementById('drv-conn').style.color = ok ? "#4caf50" : "#ff5252";
+    });
+
+    ordersRef.on('value', (snap) => {
+      var data = snap.val();
+      allOrders = data || {};
+      var rList = document.getElementById('restOrdersList'), dList = document.getElementById('drvOrdersList');
+      rList.innerHTML = ''; dList.innerHTML = '';
+      if (!data) {
+        stopRing();
+        document.getElementById('incoming-order-modal').style.display = 'none';
+        rList.innerHTML = '<p style="color:#777;text-align:center;">لا توجد طلبيات</p>';
+        dList.innerHTML = '<p style="color:#888;text-align:center;">لا توجد طلبيات</p>';
+        return;
+      }
+      var arr = Object.keys(data).map(k => ({ id: k, ...data[k] })).reverse();
+      var pend = arr.find(o => o.status === 'pending');
+      if (pend) {
+        currentPending = pend;
+        document.getElementById('incoming-details').innerHTML =
+          '<div>🏪 المطعم: ' + escapeHtml(pend.restaurantName || 'غير محدد') + '</div>' +
+          '<div>👤 الزبون: ' + escapeHtml(pend.customerName) + '</div><div>📍 العنوان: ' + escapeHtml(pend.customerAddress) + '</div>' +
+          '<div>🍔 الطلبية: ' + escapeHtml(pend.orderItems) + '</div><div>💵 المجموع: ' + escapeHtml(pend.finalTotal) + '</div>';
+        document.getElementById('incoming-order-modal').style.display = 'block';
+        if (isDriverUnlocked() || document.getElementById('driver-view').style.display === 'block') { startRing(); }
+      } else {
+        currentPending = null;
+        stopRing();
+        document.getElementById('incoming-order-modal').style.display = 'none';
+      }
+
+      var hasRestItems = false, hasDrvItems = false;
+      arr.forEach(o => {
+        if (o.status === 'accepted' && o.notifiedRestaurant === false) {
+          activeNotifId = o.id;
+          document.getElementById('text-notification-msg').innerHTML = '✅ تنبيه هام: الدليفري قبل طلبية الزبون (<strong>' + escapeHtml(o.customerName) + '</strong>) وهو قادم لاستلام الطلبية الآن!';
+          document.getElementById('text-notification-area').style.display = 'block';
+        }
+        var st = o.status === 'pending' ? '⏳ بانتظار الدليفري' : (o.status === 'accepted' ? '✅ مقبولة (الدليفري قادم)' : '❌ مرفوضة');
+
+        if (!o.hiddenFromRest) {
+          hasRestItems = true;
+          rList.innerHTML += '<div class="order-item"><strong>🏪 ' + escapeHtml(o.restaurantName || '') + ' | 👤 ' + escapeHtml(o.customerName) + ' (' + escapeHtml(o.customerPhone) + ')</strong> - ' + st +
+            '<div>📍 ' + escapeHtml(o.customerAddress) + ' | 🍔 ' + escapeHtml(o.orderItems) + ' | 💰 المجموع: ' + escapeHtml(o.finalTotal) + '</div>' +
+            '<button type="button" class="btn-del-single" onclick="deleteRestOrder(\'' + escapeHtml(o.id) + '\')">🗑️ حذف الطلبية</button></div>';
+        }
+
+        if ((o.status === 'accepted' || o.status === 'rejected') && !o.hiddenFromDriver) {
+          hasDrvItems = true;
+          var ok = o.status === 'accepted';
+          dList.innerHTML += '<div class="history-item ' + (ok ? 'history-accepted' : 'history-rejected') + '">' +
+            '<strong>🏪 ' + escapeHtml(o.restaurantName || '') + ' - ' + escapeHtml(o.customerName) + '</strong> (' + st + ')' +
+            '<div style="font-size:13px;color:#ccc;">📍 ' + escapeHtml(o.customerAddress) + ' | 💰 ' + escapeHtml(o.finalTotal) + '</div>' +
+            '<div>' + (ok ? '<button class="btn-reopen" onclick="showCustCard(\'' + escapeHtml(o.id) + '\')">عرض الفاتورة</button>' : '') +
+            '<button type="button" class="btn-del-single" onclick="deleteDriverOrder(\'' + escapeHtml(o.id) + '\')">🗑️ حذف</button></div></div>';
+        }
+      });
+      if (!hasRestItems) rList.innerHTML = '<p style="color:#777;text-align:center;">لا توجد طلبيات</p>';
+      if (!hasDrvItems) dList.innerHTML = '<p style="color:#888;text-align:center;">لا توجد طلبيات</p>';
+    });
+  });
+});
+
+function calcTotal() {
+  var b = parseFloat(document.getElementById('billAmount').value) || 0;
+  var d = parseFloat(document.getElementById('discountAmount').value) || 0;
+  var f = parseFloat(document.getElementById('deliveryFee').value) || 0;
+  var t = (b - d) + f;
+  var v = t > 0 ? t : 0;
+  document.getElementById('finalTotal').innerText = v;
+  return v;
+}
+
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!ordersRef) { alert("يرجى الانتظار ثانية حتى يكتمل الاتصال."); return; }
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.innerText = "جاري الإرسال...";
+  ordersRef.push({
+    restaurantName: document.getElementById('restaurantName').value.trim(),
+    customerName: document.getElementById('customerName').value.trim(),
+    customerPhone: document.getElementById('customerPhone').value.trim(),
+    customerAddress: document.getElementById('customerAddress').value.trim(),
+    orderItems: document.getElementById('orderItems').value.trim(),
+    billAmount: parseFloat(document.getElementById('billAmount').value) || 0,
+    discountAmount: parseFloat(document.getElementById('discountAmount').value) || 0,
+    deliveryFee: parseFloat(document.getElementById('deliveryFee').value) || 0,
+    finalTotal: calcTotal(),
+    status: 'pending',
+    notifiedRestaurant: false,
+    timeString: new Date().toLocaleString('ar-LB')
+  }).then(() => {
+    var savedRestName = document.getElementById('restaurantName').value.trim();
+    document.getElementById('orderForm').reset();
+    document.getElementById('restaurantName').value = savedRestName;
+    document.getElementById('discountAmount').value = "0";
+    document.getElementById('finalTotal').innerText = "0";
+    btn.disabled = false; btn.innerText = "🚀 إرسال الطلبية للدليفري";
+  });
+});
+
+function dismissNotification() {
+  document.getElementById('text-notification-area').style.display = 'none';
+  if (activeNotifId && ordersRef) {
+    ordersRef.child(activeNotifId).update({ notifiedRestaurant: true });
+    activeNotifId = null;
+  }
+}
+
+function decideOrder(dec) {
+  if (!currentPending || !ordersRef) return;
+  stopRing();
+  var id = currentPending.id, data = { ...currentPending };
+  ordersRef.child(id).update({ status: dec, notifiedRestaurant: false }).then(() => {
+    document.getElementById('incoming-order-modal').style.display = 'none';
+    if (dec === 'accepted') showCustCard(id, data);
+  });
+}
+
+function showCustCard(id, obj) {
+  var o = obj || allOrders[id];
+  if (!o) return;
+  document.getElementById('active-customer-info').innerHTML =
+    '<div>🏪 المطعم: ' + escapeHtml(o.restaurantName || 'غير محدد') + '</div>' +
+    '<div>👤 الزبون: ' + escapeHtml(o.customerName) + '</div>' +
+    '<div>📞 الهاتف: ' + escapeHtml(o.customerPhone) + '</div>' +
+    '<div>🏠 العنوان: ' + escapeHtml(o.customerAddress) + '</div>' +
+    '<div>🍔 الأصناف: ' + escapeHtml(o.orderItems) + '</div>' +
+    '<div>💰 المجموع النهائي: ' + escapeHtml(o.finalTotal) + '</div>';
+  var ph = (o.customerPhone || '').replace(/[^0-9]/g, '');
+  var msg = "مرحباً " + o.customerName + "، معك الدليفري 🛵\nالمطعم: " + (o.restaurantName || '') + "\nالطلب: " + o.orderItems + "\nالمجموع: " + o.finalTotal;
+  document.getElementById('btn-whatsapp').href = [p, 'wa' + '.me', ph].join('/') + "?text=" + encodeURIComponent(msg);
+  document.getElementById('active-customer-box').style.display = 'block';
+}
+
+function deleteRestOrder(id) {
+  if (!ordersRef) return;
+  if (confirm("هل تريد حذف هذه الطلبية من سجل المطعم؟")) {
+    var o = allOrders[id];
+    if (o && o.status === 'pending') { ordersRef.child(id).remove(); }
+    else { ordersRef.child(id).update({ hiddenFromRest: true }); }
+  }
+}
+
+function deleteDriverOrder(id) {
+  if (!ordersRef) return;
+  if (confirm("هل تريد حذف هذه الطلبية من سجل الدليفري؟")) {
+    ordersRef.child(id).update({ hiddenFromDriver: true });
+  }
+}
+
+function clearAllHistory() {
+  if (!ordersRef) return;
+  if (confirm("هل أنت متأكد من مسح جميع الطلبيات من السجل نهائياً؟")) { ordersRef.remove(); }
+}
+
+function addRestMemo() {
+  var inp = document.getElementById('restMemoInput');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  var list = JSON.parse(localStorage.getItem('rest_memos') || '[]');
+  list.unshift({ id: Date.now(), text: txt, time: new Date().toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) });
+  localStorage.setItem('rest_memos', JSON.stringify(list));
+  inp.value = '';
+  renderRestMemos();
+}
+function deleteRestMemo(id) {
+  var list = JSON.parse(localStorage.getItem('rest_memos') || '[]').filter(m => m.id !== id);
+  localStorage.setItem('rest_memos', JSON.stringify(list));
+  renderRestMemos();
+}
+function renderRestMemos() {
+  var box = document.getElementById('restMemoList');
+  if (!box) return;
+  var list = JSON.parse(localStorage.getItem('rest_memos') || '[]');
+  if (!list.length) { box.innerHTML = '<div style="color:#888;font-size:13px;text-align:center;">لا توجد ملاحظات مدوّنة</div>'; return; }
+  box.innerHTML = list.map(m => '<div class="memo-item-rest"><span>📌 ' + escapeHtml(m.text) + ' <small style="color:#777;">(' + escapeHtml(m.time) + ')</small></span><button type="button" class="btn-del-single" style="margin:0;" onclick="deleteRestMemo(' + m.id + ')">حذف</button></div>').join('');
+}
+
+function addDrvMemo() {
+  var inp = document.getElementById('drvMemoInput');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  var list = JSON.parse(localStorage.getItem('drv_memos') || '[]');
+  list.unshift({ id: Date.now(), text: txt, time: new Date().toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) });
+  localStorage.setItem('drv_memos', JSON.stringify(list));
+  inp.value = '';
+  renderDrvMemos();
+}
+function deleteDrvMemo(id) {
+  var list = JSON.parse(localStorage.getItem('drv_memos') || '[]').filter(m => m.id !== id);
+  localStorage.setItem('drv_memos', JSON.stringify(list));
+  renderDrvMemos();
+}
+function renderDrvMemos() {
+  var box = document.getElementById('drvMemoList');
+  if (!box) return;
+  var list = JSON.parse(localStorage.getItem('drv_memos') || '[]');
+  if (!list.length) { box.innerHTML = '<div style="color:#888;font-size:13px;text-align:center;">لا توجد ملاحظات مدوّنة</div>'; return; }
+  box.innerHTML = list.map(m => '<div class="memo-item-drv"><span>📌 ' + escapeHtml(m.text) + ' <small style="color:#aaa;">(' + escapeHtml(m.time) + ')</small></span><button type="button" class="btn-del-single" style="margin:0;" onclick="deleteDrvMemo(' + m.id + ')">حذف</button></div>').join('');
+}
+</script>
+</body>
+</html>
