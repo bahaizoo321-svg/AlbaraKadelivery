@@ -51,7 +51,7 @@
 })();
 </script>
 <style>
-* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+- { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
 body { background: #121212; color: #fff; margin: 0; padding: 15px; }
 .container { max-width: 750px; margin: 0 auto; }
 #portal-screen { max-width: 450px; margin: 40px auto; background: #1e1e1e; padding: 30px 20px; border-radius: 15px; text-align: center; border: 1px solid #333; }
@@ -226,6 +226,46 @@ const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 var db, ordersRef, currentPending = null, allOrders = {}, activeNotifId = null;
 var isRinging = false, vibInt = null, audioReady = false;
+var nativeRingActive = false, lastNativeRingOrderId = null;
+
+function getNativeRingBridge() {
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DriverRingBridge) {
+      return window.Capacitor.Plugins.DriverRingBridge;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function startNativeOrderRing(order) {
+  if (!order || !order.id) return;
+  if (nativeRingActive && lastNativeRingOrderId === order.id) return;
+  nativeRingActive = true;
+  lastNativeRingOrderId = order.id;
+  var bridge = getNativeRingBridge();
+  if (bridge && typeof bridge.startRing === 'function') {
+    try {
+      bridge.startRing({
+        orderId: String(order.id),
+        restaurantName: String(order.restaurantName || 'غير محدد'),
+        customerName: String(order.customerName || ''),
+        customerAddress: String(order.customerAddress || ''),
+        finalTotal: String(order.finalTotal || '')
+      });
+    } catch (e) {}
+  }
+}
+
+function stopNativeOrderRing() {
+  nativeRingActive = false;
+  lastNativeRingOrderId = null;
+  var bridge = getNativeRingBridge();
+  if (bridge && typeof bridge.stopRing === 'function') {
+    try {
+      bridge.stopRing();
+    } catch (e) {}
+  }
+}
 
 function buildWav(silent) {
   var rate = 8000, secs = silent ? 2 : 1, len = rate * secs;
@@ -309,9 +349,12 @@ function openDriver() {
   document.getElementById('driver-view').style.display = 'block';
   renderDrvMemos();
   enableAudio();
-  if (currentPending) startRing();
+  if (currentPending) {
+    startRing();
+    startNativeOrderRing(currentPending);
+  }
 }
-function logoutDriver() { localStorage.removeItem('driver_expiry'); localStorage.removeItem('app_role'); stopRing(); goHome(); }
+function logoutDriver() { localStorage.removeItem('driver_expiry'); localStorage.removeItem('app_role'); stopRing(); stopNativeOrderRing(); goHome(); }
 
 window.addEventListener('DOMContentLoaded', () => {
   renderRestMemos();
@@ -329,7 +372,10 @@ function enableAudio() {
   var b = document.getElementById('soundBtn');
   b.innerText = "🔊 الصوت والخلفية مفعّل";
   b.classList.add('sound-active');
-  if (currentPending) startRing();
+  if (currentPending) {
+    startRing();
+    startNativeOrderRing(currentPending);
+  }
 }
 
 function startRing() {
@@ -381,6 +427,7 @@ loadScript(cdn + '/firebase-app-compat.js', function() {
       rList.innerHTML = ''; dList.innerHTML = '';
       if (!data) {
         stopRing();
+        stopNativeOrderRing();
         document.getElementById('incoming-order-modal').style.display = 'none';
         rList.innerHTML = '<p style="color:#777;text-align:center;">لا توجد طلبيات</p>';
         dList.innerHTML = '<p style="color:#888;text-align:center;">لا توجد طلبيات</p>';
@@ -388,6 +435,7 @@ loadScript(cdn + '/firebase-app-compat.js', function() {
       }
       var arr = Object.keys(data).map(k => ({ id: k, ...data[k] })).reverse();
       var pend = arr.find(o => o.status === 'pending');
+      var driverActive = isDriverUnlocked() || document.getElementById('driver-view').style.display === 'block' || localStorage.getItem('app_role') === 'driver';
       if (pend) {
         currentPending = pend;
         document.getElementById('incoming-details').innerHTML =
@@ -395,10 +443,14 @@ loadScript(cdn + '/firebase-app-compat.js', function() {
           '<div>👤 الزبون: ' + escapeHtml(pend.customerName) + '</div><div>📍 العنوان: ' + escapeHtml(pend.customerAddress) + '</div>' +
           '<div>🍔 الطلبية: ' + escapeHtml(pend.orderItems) + '</div><div>💵 المجموع: ' + escapeHtml(pend.finalTotal) + '</div>';
         document.getElementById('incoming-order-modal').style.display = 'block';
-        if (isDriverUnlocked() || document.getElementById('driver-view').style.display === 'block') { startRing(); }
+        if (driverActive) {
+          startRing();
+          startNativeOrderRing(pend);
+        }
       } else {
         currentPending = null;
         stopRing();
+        stopNativeOrderRing();
         document.getElementById('incoming-order-modal').style.display = 'none';
       }
 
@@ -483,6 +535,7 @@ function dismissNotification() {
 function decideOrder(dec) {
   if (!currentPending || !ordersRef) return;
   stopRing();
+  stopNativeOrderRing();
   var id = currentPending.id, data = { ...currentPending };
   ordersRef.child(id).update({ status: dec, notifiedRestaurant: false }).then(() => {
     document.getElementById('incoming-order-modal').style.display = 'none';
