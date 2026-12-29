@@ -202,10 +202,24 @@ jobs:
               }
 
               @JavascriptInterface
+              public void startRing(String orderJsonOrId) {
+                  startRinging(orderJsonOrId);
+              }
+
+              @JavascriptInterface
               public void stopRinging() {
                   Intent i = new Intent(context, OrderRingService.class);
                   i.setAction(OrderRingService.ACTION_STOP);
-                  context.stopService(i);
+                  try {
+                      ContextCompat.startForegroundService(context, i);
+                  } catch (Exception e) {
+                      context.stopService(i);
+                  }
+              }
+
+              @JavascriptInterface
+              public void stopRing() {
+                  stopRinging();
               }
           }
           EOF
